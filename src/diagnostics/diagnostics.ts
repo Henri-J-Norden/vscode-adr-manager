@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { allDiagnostics } from "./diagnostics-collection";
-import { createShortTitle, naturalCase2titleCase, containsInvalidTitleCharacters } from "../plugins/utils";
+import { createShortTitle, naturalCase2titleCase, naturalCase2snakeCase, containsInvalidTitleCharacters } from "../plugins/utils";
 import { md2adr } from "../plugins/parser";
 
 /**
@@ -70,6 +70,12 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 
 	// add diagnostics regarding required fields
 	diagnostics.push(...getRequiredFieldsDiagnostics(indicesOfRequiredFields, textLines));
+
+	// add diagnostics regarding filename-title consistency
+	const filenameDiagnostic = getFilenameMismatchDiagnostic(doc.fileName, indicesOfRequiredFields.title, textLines);
+	if (filenameDiagnostic) {
+		diagnostics.push(filenameDiagnostic);
+	}
 
 	return diagnostics;
 }
@@ -172,6 +178,37 @@ function getRequiredFieldsDiagnostics(
 	});
 
 	return requiredFieldsDiagnostics;
+}
+
+/**
+ * Returns a diagnostic if the file name does not match the ADR title.
+ * The expected file name (excluding the number prefix and .md extension) is naturalCase2snakeCase(title).
+ * @param fileName The full path of the document
+ * @param titleLineIndex The line index of the title header (-1 if not present)
+ * @param lines A string array of the document's text lines
+ * @returns A diagnostic if the file name does not match the title, or undefined
+ */
+function getFilenameMismatchDiagnostic(
+	fileName: string,
+	titleLineIndex: number,
+	lines: string[]
+): vscode.Diagnostic | undefined {
+	if (titleLineIndex === -1) {
+		return undefined;
+	}
+	const titleText = lines[titleLineIndex].replace(/^#\s/, "");
+	if (containsInvalidTitleCharacters(titleText) || titleText.trim() === "") {
+		return undefined;
+	}
+	const expectedFileNamePart = naturalCase2snakeCase(titleText);
+	const baseName = fileName.split("/").pop() ?? "";
+	const numberPrefix = baseName.match(/^\d{4}[-_]/)?.[0] ?? "";
+	const expectedFileName = `${numberPrefix}${expectedFileNamePart}.md`;
+	const actualFileNamePart = baseName.replace(/^\d{4}[-_]/, "").replace(/\.md$/, "").replace(/_/g, "-");
+	if (expectedFileNamePart !== actualFileNamePart) {
+		return allDiagnostics.title.filenameMismatch(titleLineIndex, 2, titleLineIndex, lines[titleLineIndex].length, expectedFileName);
+	}
+	return undefined;
 }
 
 /**

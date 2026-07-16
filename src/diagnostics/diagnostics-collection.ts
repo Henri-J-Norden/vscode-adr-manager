@@ -34,6 +34,15 @@ export const allDiagnostics = {
 				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
 			};
 		},
+		filenameMismatch: (startLine: number, startCharacter: number, endLine: number, endCharacter: number, expectedFileName: string) => {
+			return {
+				severity: vscode.DiagnosticSeverity.Warning,
+				message: `File name does not match the ADR title. Rename the file to "${expectedFileName}" (or save it through the ADR Manager GUI).`,
+				code: "madr-filename-title-mismatch",
+				source: "ADR Manager",
+				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+			};
+		},
 	},
 	contextAndProblemStatement: {
 		missing: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
