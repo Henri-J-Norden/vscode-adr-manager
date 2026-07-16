@@ -26,7 +26,16 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 	// Array of considered options under 'Considered Options' subheader
 	const consideredOptions = await extractListItems(doc.uri, "Considered Options");
 
+	let insideProsAndCons = false;
+
 	for (let i = 0; i < textLines.length; i++) {
+		// track whether we are inside the 'Pros and Cons of the Options' section
+		if (/^## Pros and Cons of the Options/i.test(textLines[i])) {
+			insideProsAndCons = true;
+		} else if (/^## /i.test(textLines[i])) {
+			insideProsAndCons = false;
+		}
+
 		// check required fields
 		if (indicesOfRequiredFields.title === -1 && /^#\s.*/.test(textLines[i])) {
 			indicesOfRequiredFields.title = i;
@@ -71,6 +80,23 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 				}) === -1
 			) {
 				diagnostics.push(getInvalidChosenOptionDiagnostic(textLines[i], i));
+			}
+		}
+
+		// check if ### subsection under Pros and Cons is listed in Considered Options
+		if (insideProsAndCons && /^###\s.*/.test(textLines[i])) {
+			const optionTitle = textLines[i].replace(/^###\s/, "");
+			if (
+				consideredOptions.findIndex((option) => {
+					return (
+						createShortTitle(option.trim().replace(/"/g, "'")) ===
+						createShortTitle(optionTitle.trim().replace(/"/g, "'"))
+					);
+				}) === -1
+			) {
+				diagnostics.push(
+					allDiagnostics.prosAndConsSubsectionNotInConsideredOptions(i, 4, i, textLines[i].length)
+				);
 			}
 		}
 	}

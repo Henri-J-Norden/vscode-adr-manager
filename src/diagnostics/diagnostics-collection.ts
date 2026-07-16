@@ -126,4 +126,13 @@ export const allDiagnostics = {
 			};
 		},
 	},
+	prosAndConsSubsectionNotInConsideredOptions: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
+		return {
+			severity: vscode.DiagnosticSeverity.Error,
+			message: "This option is not listed in 'Considered Options'.",
+			code: "madr-pros-and-cons-subsection-not-in-considered-options",
+			source: "ADR Manager",
+			range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+		};
+	},
 };
