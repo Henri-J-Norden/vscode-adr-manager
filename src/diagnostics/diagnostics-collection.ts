@@ -104,4 +104,15 @@ export const allDiagnostics = {
 			};
 		},
 	},
+	chosenOption: {
+		missing: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
+			return {
+				severity: vscode.DiagnosticSeverity.Error,
+				message: "ADR does not have a chosen option.",
+				code: "madr-no-chosen-option",
+				source: "ADR Manager",
+				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+			};
+		},
+	},
 };
