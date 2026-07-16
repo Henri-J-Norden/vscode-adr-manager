@@ -135,4 +135,13 @@ export const allDiagnostics = {
 			range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
 		};
 	},
+	consideredOptionNotInProsAndCons: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
+		return {
+			severity: vscode.DiagnosticSeverity.Warning,
+			message: "This option does not have a subsection under 'Pros and Cons of the Options'.",
+			code: "madr-considered-option-not-in-pros-and-cons",
+			source: "ADR Manager",
+			range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+		};
+	},
 };

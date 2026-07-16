@@ -27,11 +27,14 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 	const consideredOptions = await extractListItems(doc.uri, "Considered Options");
 
 	let insideProsAndCons = false;
+	let hasProsAndConsSection = false;
+	const prosAndConsSubsectionTitles: string[] = [];
 
 	for (let i = 0; i < textLines.length; i++) {
 		// track whether we are inside the 'Pros and Cons of the Options' section
 		if (/^## Pros and Cons of the Options/i.test(textLines[i])) {
 			insideProsAndCons = true;
+			hasProsAndConsSection = true;
 		} else if (/^## /i.test(textLines[i])) {
 			insideProsAndCons = false;
 		}
@@ -86,6 +89,7 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 		// check if ### subsection under Pros and Cons is listed in Considered Options
 		if (insideProsAndCons && /^###\s.*/.test(textLines[i])) {
 			const optionTitle = textLines[i].replace(/^###\s/, "");
+			prosAndConsSubsectionTitles.push(optionTitle);
 			if (
 				consideredOptions.findIndex((option) => {
 					return (
@@ -97,6 +101,31 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 				diagnostics.push(
 					allDiagnostics.prosAndConsSubsectionNotInConsideredOptions(i, 4, i, textLines[i].length)
 				);
+			}
+		}
+	}
+
+	// check if considered options have a subsection under Pros and Cons (only when section exists)
+	if (hasProsAndConsSection && indicesOfRequiredFields.consideredOptions !== -1) {
+		for (let i = indicesOfRequiredFields.consideredOptions + 1; i < textLines.length; i++) {
+			if (/^##\s/.test(textLines[i])) {
+				break;
+			}
+			const listMatch = textLines[i].match(/^[+*-]\s(.+)/);
+			if (listMatch) {
+				const optionTitle = listMatch[1];
+				if (
+					prosAndConsSubsectionTitles.findIndex((title) => {
+						return (
+							createShortTitle(title.trim().replace(/"/g, "'")) ===
+							createShortTitle(optionTitle.trim().replace(/"/g, "'"))
+						);
+					}) === -1
+				) {
+					diagnostics.push(
+						allDiagnostics.consideredOptionNotInProsAndCons(i, 0, i, textLines[i].length)
+					);
+				}
 			}
 		}
 	}
