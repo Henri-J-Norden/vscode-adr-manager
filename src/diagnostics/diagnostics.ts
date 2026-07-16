@@ -16,6 +16,7 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 		consideredOptions: -1,
 		decisionOutcome: -1,
 		chosenOption: -1,
+		explanation: -1,
 	};
 
 	const rawText = doc.getText();
@@ -57,6 +58,10 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 		// check if chosen option exists in considered options
 		if (/^Chosen option:/i.test(textLines[i])) {
 			indicesOfRequiredFields.chosenOption = i;
+			const becauseMatch = textLines[i].match(/", because .+/);
+			if (becauseMatch) {
+				indicesOfRequiredFields.explanation = i;
+			}
 			if (
 				consideredOptions.findIndex((option) => {
 					return (
@@ -132,6 +137,7 @@ function getRequiredFieldsDiagnostics(
 		consideredOptions: number;
 		decisionOutcome: number;
 		chosenOption: number;
+		explanation: number;
 	},
 	lines: string[]
 ): vscode.Diagnostic[] {
@@ -153,6 +159,9 @@ function getRequiredFieldsDiagnostics(
 	if (indices.chosenOption === -1 && indices.decisionOutcome !== -1) {
 		requiredFieldsDiagnostics.push(allDiagnostics.chosenOption.missing(indices.decisionOutcome, 0, indices.decisionOutcome, lines[indices.decisionOutcome].length));
 	}
+	if (indices.explanation === -1 && indices.chosenOption !== -1) {
+		requiredFieldsDiagnostics.push(allDiagnostics.explanation.missing(indices.chosenOption, 0, indices.chosenOption, lines[indices.chosenOption].length));
+	}
 
 	// check if present required fields are empty
 	Object.entries(indices).forEach(([key, value]) => {
@@ -169,7 +178,7 @@ function getRequiredFieldsDiagnostics(
 					.replace(/\s/g, "")
 			) {
 				const diagnosticKey = key as keyof typeof indices;
-				if (diagnosticKey !== "title" && diagnosticKey !== "chosenOption") {
+				if (diagnosticKey !== "title" && diagnosticKey !== "chosenOption" && diagnosticKey !== "explanation") {
 					requiredFieldsDiagnostics.push(
 						allDiagnostics[diagnosticKey].empty(
 							value + 1,

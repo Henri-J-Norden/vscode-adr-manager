@@ -108,8 +108,19 @@ export const allDiagnostics = {
 		missing: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
 			return {
 				severity: vscode.DiagnosticSeverity.Error,
-				message: "ADR does not have a chosen option.",
+				message: "The 'Decision Outcome' section does not have a 'Chosen option: ...' line.",
 				code: "madr-no-chosen-option",
+				source: "ADR Manager",
+				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+			};
+		},
+	},
+	explanation: {
+		missing: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
+			return {
+				severity: vscode.DiagnosticSeverity.Error,
+				message: "The chosen option does not have an explanation. (Expected: 'Chosen option: ..., because ...')",
+				code: "madr-no-explanation",
 				source: "ADR Manager",
 				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
 			};
