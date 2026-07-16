@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { INVALID_TITLE_CHARACTERS_MESSAGE } from "../plugins/utils";
 
 /**
  * A collection of predefined diagnostic objects where the ranges have yet to be defined when
@@ -20,6 +21,15 @@ export const allDiagnostics = {
 				severity: vscode.DiagnosticSeverity.Error,
 				message: "ADR does not have a title header.",
 				code: "madr-no-title-header",
+				source: "ADR Manager",
+				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
+			};
+		},
+		invalidCharacters: (startLine: number, startCharacter: number, endLine: number, endCharacter: number) => {
+			return {
+				severity: vscode.DiagnosticSeverity.Error,
+				message: INVALID_TITLE_CHARACTERS_MESSAGE,
+				code: "madr-title-invalid-characters",
 				source: "ADR Manager",
 				range: new vscode.Range(startLine, startCharacter, endLine, endCharacter),
 			};

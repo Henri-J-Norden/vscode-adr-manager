@@ -215,6 +215,15 @@ export function matchesMadrTitleFormat(name: string) {
 	return name.match(/^\d{4}((-|_)[^\s-_?*:\"<>|/\\]+)+\.md$/);
 }
 
+export const INVALID_TITLE_CHARACTERS_REGEX = /[?*:\"<>|/\\]/;
+
+export const INVALID_TITLE_CHARACTERS_MESSAGE =
+	'Title must not include the following characters: ? * : " < > | / \\';
+
+export function containsInvalidTitleCharacters(title: string): boolean {
+	return !!title.match(INVALID_TITLE_CHARACTERS_REGEX);
+}
+
 /**
  * Replaces every instance of "\\" with "/" and multiple occurences of "/" in a row with a single "/"
  * in the specified string.

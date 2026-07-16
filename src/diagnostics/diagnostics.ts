@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { allDiagnostics } from "./diagnostics-collection";
-import { createShortTitle, naturalCase2titleCase } from "../plugins/utils";
+import { createShortTitle, naturalCase2titleCase, containsInvalidTitleCharacters } from "../plugins/utils";
 import { md2adr } from "../plugins/parser";
 
 /**
@@ -28,6 +28,12 @@ export async function getDiagnostics(doc: vscode.TextDocument): Promise<vscode.D
 		// check required fields
 		if (indicesOfRequiredFields.title === -1 && /^#\s.*/.test(textLines[i])) {
 			indicesOfRequiredFields.title = i;
+			const titleText = textLines[i].replace(/^#\s/, "");
+			if (containsInvalidTitleCharacters(titleText)) {
+				diagnostics.push(
+					allDiagnostics.title.invalidCharacters(i, 2, i, textLines[i].length)
+				);
+			}
 		}
 		if (
 			indicesOfRequiredFields.contextAndProblemStatement === -1 &&

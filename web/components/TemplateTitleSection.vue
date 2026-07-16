@@ -25,10 +25,7 @@
 	import useValidate from "@vuelidate/core";
 	import { required, helpers } from "@vuelidate/validators";
 	import TemplateHeader from "./TemplateHeader.vue";
-
-	const noInvalidCharacters = (value: string) => {
-		return !value.match(/[?*:\"<>|/\\]/);
-	};
+	import { containsInvalidTitleCharacters, INVALID_TITLE_CHARACTERS_MESSAGE } from "../../src/plugins/utils";
 
 	export default defineComponent({
 		name: "TemplateTitleSection",
@@ -57,8 +54,8 @@
 				title: {
 					required: helpers.withMessage("Title is required", required),
 					noInvalidCharacters: helpers.withMessage(
-						'Title must not include the following characters: ? * : " < > | / \\',
-						noInvalidCharacters
+						INVALID_TITLE_CHARACTERS_MESSAGE,
+						(value: string) => !containsInvalidTitleCharacters(value)
 					),
 					$lazy: true,
 				},
